@@ -223,7 +223,7 @@ export default function App() {
             color: 'var(--accent)',
           }}
         >
-          SENTINEL<span style={{ color: '#fff' }}>AI</span>
+          Firdavs<span style={{ color: '#fff' }}>AI</span>
         </h1>
         <p style={{ color: 'var(--text-dim)', letterSpacing: '2px' }}>
           SMART CAMERA SECURITY ASSESSMENT

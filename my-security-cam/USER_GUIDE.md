@@ -1,8 +1,8 @@
-# SentinelAI Security Camera App
+# FirdavsAI Security Camera App
 
 ## What this app is
 
-SentinelAI is a browser-based smart camera security demo built with React, Vite, and TensorFlow.js. It uses a live webcam feed and the COCO-SSD object detection model to detect common objects in real time.
+FirdavsAI is a browser-based smart camera security demo built with React, Vite, and TensorFlow.js. It uses a live webcam feed and the COCO-SSD object detection model to detect common objects in real time.
 
 ## What it does
 
