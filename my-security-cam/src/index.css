@@ -1,0 +1,58 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap');
+
+:root {
+  --bg: #060a0f;
+  --surface: #0d1520;
+  --surface2: #131e2e;
+  --border: #1e3048;
+  --accent: #00d4ff; /* Neon ko'k */
+  --accent2: #00ff88; /* Muvaffaqiyat - yashil */
+  --warn: #ffcc00; /* Ogohlantirish - sariq */
+  --danger: #ff4560; /* Xavf - qizil */
+  --text: #c8dff0;
+  --text-dim: #5a7a99;
+
+  font-family: 'JetBrains Mono', monospace;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+body {
+  margin: 0;
+  display: flex;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#root {
+  width: 100%;
+}
+
+/* Skrollbar stili */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 10px;
+}
+
+/* Umumiy animatsiyalar */
+@keyframes pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.pulse {
+  animation: pulse 2s infinite ease-in-out;
+}
