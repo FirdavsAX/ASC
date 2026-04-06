@@ -1,6 +1,11 @@
 import React from 'react';
 
-export default function Dashboard({ metrics, attackActive, detections }) {
+export default function Dashboard({
+  metrics,
+  attackActive,
+  detections,
+  benchmarkResults,
+}) {
   return (
     <div
       className='dashboard-grid'
@@ -72,6 +77,44 @@ export default function Dashboard({ metrics, attackActive, detections }) {
           <div style={{ color: 'var(--text-dim)' }}>Hech narsa yo'q...</div>
         )}
       </div>
+
+      {benchmarkResults && (
+        <div
+          style={{
+            gridColumn: '1 / -1',
+            background: 'var(--surface)',
+            padding: '15px',
+            borderRadius: '8px',
+            border: '1px solid var(--border)',
+          }}
+        >
+          <h4
+            style={{
+              margin: '0 0 10px 0',
+              fontSize: '12px',
+              color: 'var(--text-dim)',
+            }}
+          >
+            BENCHMARK NATIJALARI (O'rtacha aniqlik %)
+          </h4>
+          {Object.entries(benchmarkResults).map(([mode, conf]) => (
+            <div
+              key={mode}
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                fontSize: '14px',
+                marginBottom: '5px',
+              }}
+            >
+              <span>{mode.toUpperCase()}</span>
+              <span style={{ color: 'var(--danger)' }}>
+                {(conf * 100).toFixed(1)}%
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

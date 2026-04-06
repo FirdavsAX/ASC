@@ -24,6 +24,10 @@ export default function AdversarialLayer({ intensity, mode }) {
         renderFGSM(ctx, canvas.width, canvas.height, intensity, ts);
       else if (mode === 'patch')
         renderPatch(ctx, canvas.width, canvas.height, intensity, ts);
+      else if (mode === 'pgd')
+        renderPGD(ctx, canvas.width, canvas.height, intensity, ts);
+      else if (mode === 'cw')
+        renderCW(ctx, canvas.width, canvas.height, intensity, ts);
       else renderNoise(ctx, canvas.width, canvas.height, intensity);
     };
 
@@ -81,7 +85,44 @@ function renderPatch(ctx, W, H, intensity, ts) {
   ctx.restore();
 }
 
-// 3. Oddiy Gaussian Noise
+// 3. PGD (Projected Gradient Descent) simulyatsiyasi
+function renderPGD(ctx, W, H, intensity, ts) {
+  const blockSize = 5;
+  const t = ts / 1000;
+  const iterations = 3;
+  for (let iter = 0; iter < iterations; iter++) {
+    for (let y = 0; y < H; y += blockSize) {
+      for (let x = 0; x < W; x += blockSize) {
+        const val =
+          Math.sin(x * 0.05 + t + iter * 0.2) *
+          Math.cos(y * 0.05 - t - iter * 0.2);
+        ctx.fillStyle =
+          val > 0
+            ? `rgba(100,255,100,${intensity * 0.3})`
+            : `rgba(255,100,255,${intensity * 0.3})`;
+        ctx.fillRect(x, y, blockSize, blockSize);
+      }
+    }
+  }
+}
+
+// 4. CW (Carlini-Wagner) simulyatsiyasi
+function renderCW(ctx, W, H, intensity, ts) {
+  const t = ts / 1000;
+  ctx.save();
+  ctx.globalCompositeOperation = 'difference';
+  for (let i = 0; i < 20; i++) {
+    const x = Math.random() * W;
+    const y = Math.random() * H;
+    const size = 10 + Math.sin(t + i) * 5;
+    ctx.fillStyle = `rgba(255,255,0,${intensity * 0.5})`;
+    ctx.beginPath();
+    ctx.arc(x, y, size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 function renderNoise(ctx, W, H, intensity) {
   const id = ctx.createImageData(W, H);
   for (let i = 0; i < id.data.length; i += 4) {
