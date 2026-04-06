@@ -109,8 +109,11 @@ export default function App() {
   const modeRef = useRef('fgsm');
 
   // UI render uchun oddiy state'lar
+  // UI render uchun oddiy state'lar
   const [modelLoaded, setModelLoaded] = useState(false);
+  const [selectedBase, setSelectedBase] = useState('mobilenet_v2'); // YANGI STATE
   const [cameraActive, setCameraActive] = useState(false);
+  // ... qolgan state'lar o'zgarishsiz qoladi
   const [detections, setDetections] = useState([]);
   const [attackActive, _setAttackActive] = useState(false);
   const [attackMode, _setAttackMode] = useState('fgsm');
@@ -135,20 +138,38 @@ export default function App() {
     _setIntensity(val);
   };
 
-  // ── 1. Model yuklash ──────────────────────────────────────────────────────
+  // ── 1. Model yuklash (YANGILANGAN) ────────────────────────────────────────
   useEffect(() => {
-    (async () => {
+    let isMounted = true;
+
+    const loadSelectedModel = async () => {
+      setModelLoaded(false); // Yangi model yuklanayotganda UI da loading ko'rsatish
       try {
-        modelRef.current = await cocoSsd.load({ base: 'mobilenet_v2' });
-        setModelLoaded(true);
+        // Eski modelni xotiradan tozalash (Memory leak oldini olish uchun)
+        if (modelRef.current) {
+          // tf.dispose(modelRef.current); // Agar xotira to'lib ketsa tfjs da shunday tozalanadi
+        }
+
+        console.log(`Yuklanmoqda: ${selectedBase}...`);
+        const model = await cocoSsd.load({ base: selectedBase });
+
+        if (isMounted) {
+          modelRef.current = model;
+          setModelLoaded(true);
+          console.log(`${selectedBase} muvaffaqiyatli yuklandi!`);
+        }
       } catch (err) {
         console.error('Model yuklashda xato:', err);
       }
-    })();
+    };
+
+    loadSelectedModel();
+
     return () => {
+      isMounted = false;
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
-  }, []);
+  }, [selectedBase]); // selectedBase o'zgarganda qayta ishga tushadi
 
   // ── 2. Kamera toggle ──────────────────────────────────────────────────────
   const toggleCamera = async () => {
@@ -475,6 +496,68 @@ export default function App() {
             >
               {attackActive ? "⬛ HUJUMNI TO'XTATISH" : '⚡ HUJUMNI BOSHLASH'}
             </button>
+          </div>
+          {/* Model tanlash menyusi */}
+          <div
+            style={{
+              flex: 1,
+              minWidth: '250px',
+              background: 'var(--surface)',
+              padding: '15px',
+              borderRadius: '8px',
+              border: '1px solid var(--border)',
+              marginBottom: '10px',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                marginBottom: '10px',
+              }}
+            >
+              <label style={{ fontSize: '12px', color: 'var(--text-dim)' }}>
+                AI MODEL ARXITEKTURASI
+              </label>
+              <span
+                style={{
+                  fontSize: '10px',
+                  color: modelLoaded ? '#00ff88' : 'var(--danger)',
+                }}
+              >
+                {modelLoaded ? '✅ YUKLANDI' : '⏳ YUKLANMOQDA...'}
+              </span>
+            </div>
+            <select
+              value={selectedBase}
+              onChange={(e) => setSelectedBase(e.target.value)}
+              disabled={!modelLoaded || cameraActive} // Kamera yoniq payti modelni almashtirib bo'lmaydi
+              style={{
+                width: '100%',
+                padding: '8px',
+                background: 'var(--bg)',
+                color: '#fff',
+                border: '1px solid var(--border)',
+                borderRadius: '4px',
+                cursor:
+                  modelLoaded && !cameraActive ? 'pointer' : 'not-allowed',
+              }}
+            >
+              <option value='mobilenet_v2'>MobileNet V2 (Balanslangan)</option>
+              <option value='mobilenet_v1'>MobileNet V1 (Og'irroq)</option>
+              <option value='lite_mobilenet_v2'>
+                Lite MobileNet V2 (Siqilgan - Kuchsiz)
+              </option>
+            </select>
+            <div
+              style={{
+                fontSize: '11px',
+                color: 'var(--text-dim)',
+                marginTop: '8px',
+              }}
+            >
+              * Modelni almashtirish uchun kamerani to'xtating
+            </div>
           </div>
         </section>
 
